@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bavly Peter | Software engineer</title>
+<meta name="description" content="Bavly Peter is a Computer Engineering student at the American University in Cairo building software across the stack: C++, Python, backend and networked systems.">
+<meta property="og:title" content="Bavly Peter | Software engineer">
+<meta property="og:description" content="Computer Engineering student at AUC. C++, Python, backend and systems projects.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top">Bavly Peter</a>
+  <nav>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<div class="herowrap"><main id="top" class="hm">
+  <section class="hero">
+    <p class="eyebrow">Computer Engineering at AUC &middot; Sohag, Egypt</p>
+    <h1>Systems thinking and <span class="grad">clean code</span>, one loop at a time.</h1>
+    <p class="lead">Computer engineering student building software across the stack, from low-level C++ and networked systems to Python backends. I care about correctness, clear design and shipping things that work.</p>
+    <p class="cta">
+      <a class="btn primary" href="mailto:bavlypeter84@gmail.com">Email me</a>
+      <a class="btn" href="https://github.com/bavly-bob" rel="noopener">GitHub</a>
+      <a class="btn" href="https://www.linkedin.com/in/bavly-peter-093207296/" rel="noopener">LinkedIn</a>
+      <a class="btn" href="#projects">See projects</a>
+    </p>
+  </section>
+  </main></div>
+<main>
+<section id="projects">
+    <h2>Selected projects</h2>
+    <div class="grid">
+      <article class="card c1">
+        <h3><a class="plink" href="https://github.com/bavly-bob/NetWatch" rel="noopener">NetWatch</a></h3>
+        <p class="tag">Real-time network monitoring</p>
+        <ul>
+          <li>Cross-platform monitoring system with real-time TCP telemetry on a 2 second polling interval.</li>
+          <li>Custom serialization layer and a multi-agent distributed tracking architecture.</li>
+          <li>Persistent storage in SQLite with automated incident classification.</li>
+        </ul>
+        <p class="stack">C++ &middot; Qt &middot; TCP &middot; SQLite</p>
+      </article>
+      <article class="card c2">
+        <h3><a class="plink" href="https://github.com/bavly-bob/Boosted-Scavenger-Hunt" rel="noopener">Scavenger Hunt</a></h3>
+        <p class="tag">Multiplayer dungeon engine</p>
+        <ul>
+          <li>Led a team of 5 to architect a modular engine with procedural generation and deterministic seeded runs.</li>
+          <li>Built fog-of-war, AI behavior, puzzle mechanics, save/load and scoring.</li>
+          <li>Defined the system integration strategy and enforced correctness with automated tests.</li>
+        </ul>
+        <p class="stack">C++ &middot; Procedural generation &middot; Testing</p>
+      </article>
+      <article class="card c3">
+        <h3><a class="plink" href="https://github.com/bavly-bob/SudokuSolver" rel="noopener">Sudoku Solver</a></h3>
+        <p class="tag">High-performance constraint solver</p>
+        <ul>
+          <li>Solves 9x9 up to 25x25 grids using bitmasking and MRV heuristics.</li>
+          <li>Deterministic solving engine exposed through a REST API.</li>
+        </ul>
+        <p class="stack">C++ &middot; REST</p>
+      </article>
+      <article class="card c4">
+        <h3><a class="plink" href="https://github.com/bavly-bob/QuantumErrorCorrectionSimulator" rel="noopener">Quantum Error Correction Simulator</a></h3>
+        <p class="tag">Simulation</p>
+        <ul>
+          <li>Simulates qubit state evolution under quantum gates, noise models and correction protocols.</li>
+          <li>Validated with unit-tested state transitions and recovery logic.</li>
+        </ul>
+        <p class="stack">C++</p>
+      </article>
+      <article class="card c5">
+        <h3><a class="plink" href="https://github.com/bavly-bob/Library-Management-System-with-Flask-backend" rel="noopener">Library Management System</a></h3>
+        <p class="tag">CS50 final project</p>
+        <ul>
+          <li>Full-stack system with authentication, role-based access control and relational modeling in SQLAlchemy.</li>
+          <li>Found and fixed a critical authorization vulnerability with strict ownership validation.</li>
+        </ul>
+        <p class="stack">Python &middot; Flask &middot; SQLAlchemy &middot; SQLite</p>
+      </article>
+      <article class="card c6">
+        <h3>LLVM contribution</h3>
+        <p class="tag">Open source &middot; Pull request under review, not merged</p>
+        <ul>
+          <li>ScalarEvolution change that computes a predicated backedge-taken count for non-unit-stride loops, so valid loops can still be vectorized when code is built with -fwrapv.</li>
+          <li>Includes new ScalarEvolution and loop vectorizer regression tests. Currently in review by LLVM maintainers.</li>
+        </ul>
+        <p class="stack"><a href="https://github.com/llvm/llvm-project/pull/208581" rel="noopener">llvm/llvm-project PR #208581</a> &middot; C++ &middot; LLVM</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <dl class="skills">
+      <div><dt>Languages</dt><dd>C++ (C++17), Python</dd></div>
+      <div><dt>Systems and core</dt><dd>STL, templates, RAII, memory management, file I/O</dd></div>
+      <div><dt>Algorithms</dt><dd>Backtracking, constraint solving, complexity analysis</dd></div>
+      <div><dt>Backend</dt><dd>REST APIs, Flask, SQLAlchemy, SQLite</dd></div>
+      <div><dt>Tools</dt><dd>Git, CMake, GDB, Linux/WSL, GoogleTest</dd></div>
+    </dl>
+  </section>
+
+  <section id="experience">
+    <h2>Education and experience</h2>
+    <div class="timeline">
+      <div class="item"><h3>B.Sc. Computer Engineering</h3><p class="tag">American University in Cairo (AUC) &middot; Expected &middot; GPA 3.793 / 4.000</p></div>
+      <div class="item"><h3>CS50x</h3><p class="tag">Harvard University</p><p>C, Python, memory management, debugging and algorithmic problem solving.</p></div>
+      <div class="item"><h3>Quantium Virtual Experience</h3><p class="tag">Forage &middot; Feb 2026</p><p>Analyzed real-world datasets and built structured data dashboards, applying modular design, testing and data-driven decisions.</p></div>
+      <div class="item"><h3>Leadership</h3><p class="tag">Clubs, service and mentoring</p><p>Operations and logistics for AUC student clubs, Red Crescent volunteer, Boy Scouts team leader, chess mentor.</p></div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <h2>Get in touch</h2>
+    <p>Looking for software engineering internships and open source work. The fastest way to reach me is email.</p>
+    <p class="cta">
+      <a class="btn primary" href="mailto:bavlypeter84@gmail.com">bavlypeter84@gmail.com</a>
+      <a class="btn" href="https://github.com/bavly-bob" rel="noopener">github.com/bavly-bob</a>
+      <a class="btn" href="https://www.linkedin.com/in/bavly-peter-093207296/" rel="noopener">LinkedIn</a>
+    </p>
+  </section>
+</main>
+<footer><p>&copy; 2026 Bavly Peter</p></footer>
+</body>
+</html>
