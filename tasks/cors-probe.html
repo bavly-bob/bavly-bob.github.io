@@ -7,7 +7,7 @@
 </head>
 <body style="font:15px system-ui,sans-serif;padding:12px">
 <p>Throwaway probe: checks the Apps Script API works from a static page. Delete after use.<br>
-The set_done step flips the first task and flips it back.</p>
+It adds one disposable task, ticks it, and deletes it. Your real tasks are only read.</p>
 <p><input id="url" placeholder="/exec URL" style="width:100%"></p>
 <p><input id="key" type="password" placeholder="WRITE_KEY" style="width:100%"></p>
 <button id="go">Run</button>
@@ -30,15 +30,15 @@ async function step(label, request) {
 document.getElementById('go').onclick = async () => {
   out.textContent = '';
   const url = document.getElementById('url').value.trim(), key = document.getElementById('key').value.trim();
-  const get = action => fetch(`${url}?action=${action}&key=${encodeURIComponent(key)}`);
   const post = body => fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key, ...body }) });
 
-  await step('GET ping', get('ping'));
-  const list = await step('GET list', get('list'));
-  const t = list && list.tasks && list.tasks[0];
-  if (!t) return log('POST set_done', 'skipped: the sheet needs at least one task row');
-  await step(`POST set_done ${!t.done} (${t.id})`, post({ action: 'set_done', id: t.id, done: !t.done }));
-  await step(`POST set_done ${t.done} (restore)`, post({ action: 'set_done', id: t.id, done: t.done }));
+  await step('GET ping (no key)', fetch(`${url}?action=ping`));
+  await step('POST list', post({ action: 'list' }));
+  const added = await step('POST add (disposable task)', post({ action: 'add', title: 'cors-probe test task, safe to delete' }));
+  const id = added && added.task && added.task.id;
+  if (!id) return log('POST set_done / delete', 'skipped: the add did not return a task');
+  await step('POST set_done true', post({ action: 'set_done', id, done: true }));
+  await step('POST delete', post({ action: 'delete', id }));
 };
 </script>
 </body>

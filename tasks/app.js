@@ -3,20 +3,28 @@ const TZ = 'Africa/Cairo';
 const KEY = 'tasks.key', CACHE = 'tasks.cache';
 const $ = s => document.querySelector(s);
 const SECTIONS = [['overdue', 'Overdue'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'Next 7 days'], ['later', 'Later'], ['done', 'Done']];
-let tasks = null; // null = never loaded and no cache
+let tasks = null; // null = no successful load and no cache, so the page never claims "Nothing open."
+let loadedAt = 0; // when the list in `tasks` was last fetched
 
 // ---------- Cairo time ----------
-// All due maths uses Cairo wall-clock minutes (a "naive" UTC timestamp), so the device timezone never matters.
 
-const cairoParts = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const mins = (d, t) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), +t.slice(0, 2), +t.slice(3, 5)) / 60000;
+const cairoFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const naive = (d, t) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), +t.slice(0, 2), +t.slice(3, 5));
 
-function cairoNow() {
-  const p = Object.fromEntries(cairoParts.formatToParts(new Date()).map(x => [x.type, x.value]));
-  return mins(`${p.year}-${p.month}-${p.day}`, `${p.hour}:${p.minute}`);
+// Cairo wall clock of an instant, as ['YYYY-MM-DD', 'HH:MM'].
+function cairoWall(ms) {
+  const p = Object.fromEntries(cairoFmt.formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+  return [`${p.year}-${p.month}-${p.day}`, `${p.hour}:${p.minute}`];
 }
 
-const dayLabel = m => new Date(m * 60000).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+// Real instant of a Cairo date and time. The offset comes from the browser's tz database, so DST is right.
+function cairoMs(d, t) {
+  const n = naive(d, t);
+  const off = ms => naive(...cairoWall(ms)) - (ms - (ms % 60000));
+  return n - off(n - off(n)); // second pass settles times next to a DST change
+}
+
+const dayLabel = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
 const clock = ms => new Date(ms).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
 const hm = ms => new Date(ms).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
 
@@ -27,18 +35,19 @@ function dur(m) {
   return `${Math.floor(m / 1440)}d` + (h ? ` ${h}h` : '');
 }
 
-function describe(t, now) {
+// now: epoch ms (whole minute); today: Cairo date 'YYYY-MM-DD'.
+function describe(t, now, today) {
   const date = t.due_date, time = date ? t.due_time : '';
   if (!date) return { sec: t.done ? 'done' : 'later', text: 'No date' };
-  const due = mins(date, time || '23:59');
-  const full = dayLabel(due) + (time ? `, ${time}` : '');
+  const due = cairoMs(date, time || '23:59');
+  const full = dayLabel(date) + (time ? `, ${time}` : '');
   if (t.done) return { sec: 'done', text: full };
-  if (due < now) return { sec: 'overdue', text: `${full}, overdue by ${dur(now - due)}`, overdue: true };
-  const diff = Math.floor(due / 1440) - Math.floor(now / 1440);
-  if (diff === 0) return { sec: 'today', text: time ? `Today, ${time}, in ${dur(due - now)}` : 'Today' };
+  if (due < now) return { sec: 'overdue', text: `${full}, overdue by ${dur(Math.round((now - due) / 60000))}`, overdue: true };
+  const diff = (naive(date, '00:00') - naive(today, '00:00')) / 864e5; // calendar days, unaffected by DST
+  if (diff === 0) return { sec: 'today', text: time ? `Today, ${time}, in ${dur(Math.round((due - now) / 60000))}` : 'Today' };
   if (diff === 1) return { sec: 'tomorrow', text: 'Tomorrow' + (time ? `, ${time}` : '') };
   if (diff <= 7) return { sec: 'week', text: full };
-  return { sec: 'later', text: dayLabel(due) };
+  return { sec: 'later', text: dayLabel(date) };
 }
 
 // Due date, then time (blank last in its day), then title; no date sorts last.
@@ -49,8 +58,8 @@ const byDoneNewest = (a, b) => (Date.parse(b.t.updated_at) || 0) - (Date.parse(a
 // ---------- Rendering ----------
 
 function render() {
-  const now = cairoNow(), groups = {};
-  (tasks || []).forEach(t => { const d = describe(t, now); (groups[d.sec] ||= []).push({ t, ...d }); });
+  const now = Date.now() - (Date.now() % 60000), today = cairoWall(now)[0], groups = {};
+  (tasks || []).forEach(t => { const d = describe(t, now, today); (groups[d.sec] ||= []).push({ t, ...d }); });
   const lists = $('#lists');
   lists.replaceChildren();
   for (const [sec, name] of SECTIONS) {
@@ -70,10 +79,11 @@ function render() {
 
 function row({ t, text, overdue }) {
   const li = $('#rowTpl').content.firstElementChild.cloneNode(true);
-  li.classList.toggle('overdue', !!overdue);
+  const mark = () => li.classList.toggle('overdue', !!overdue && !cb.checked);
   const cb = li.querySelector('input');
   cb.checked = t.done;
-  cb.onchange = () => tick(t, cb);
+  mark();
+  cb.onchange = async () => { mark(); await tick(t, cb); mark(); };
   li.querySelector('.title').textContent = t.title;
   const chip = li.querySelector('.chip');
   if (t.course) chip.textContent = t.course; else chip.remove();
@@ -100,15 +110,18 @@ function fail(res, what) {
   banner(res.error === 'locked' ? 'Busy, try again in a second.' : res.error === 'offline' ? `${what}: no connection.` : `${what}.`);
 }
 
+// Keeps the offline copy in step with every successful write, so a deleted task cannot come back from cache.
+function saveCache() {
+  if (loadedAt) localStorage.setItem(CACHE, JSON.stringify({ at: loadedAt, tasks }));
+}
+
 // ---------- API ----------
+// Every call is a POST with the key in the body, so the key never appears in a URL.
 
 async function call(body, retried) {
-  const key = localStorage.getItem(KEY);
   let res;
   try {
-    const r = body
-      ? await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key, ...body }) })
-      : await fetch(`${API}?action=list&key=${encodeURIComponent(key)}`);
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: localStorage.getItem(KEY), ...body }) });
     res = await r.json();
   } catch {
     res = { ok: false, error: navigator.onLine ? 'network' : 'offline' };
@@ -126,19 +139,20 @@ async function load() {
   if (!localStorage.getItem(KEY)) return askKey('');
   $('#keyScreen').hidden = true;
   $('#app').hidden = false;
-  const res = await call();
+  const res = await call({ action: 'list' });
   if (res.error === 'unauthorized') return;
   if (res.ok) {
     tasks = res.tasks;
-    const at = Date.now();
-    localStorage.setItem(CACHE, JSON.stringify({ at, tasks }));
-    $('#updated').textContent = `Updated ${clock(at)}`;
+    loadedAt = Date.now();
+    saveCache();
+    $('#updated').textContent = `Updated ${clock(loadedAt)}`;
     hideBanner();
   } else {
-    const why = res.error === 'offline' ? 'No connection.' : 'Could not load the list.';
+    const why = res.error === 'offline' ? 'No connection.' : res.error === 'locked' ? 'Busy, try again in a second.' : 'Could not load the list.';
     const cached = JSON.parse(localStorage.getItem(CACHE) || 'null');
     if (cached) {
       tasks = cached.tasks;
+      loadedAt = cached.at;
       $('#updated').textContent = `Updated ${clock(cached.at)}`;
       banner(`${why} Showing the last saved copy from ${clock(cached.at)}.`);
     } else banner(why, true);
@@ -153,6 +167,7 @@ async function tick(t, cb) {
   cb.disabled = false;
   if (res.ok) {
     Object.assign(t, res.task); // stays in place until the next load moves it
+    saveCache();
     hideBanner();
   } else {
     cb.checked = !done;
@@ -165,6 +180,7 @@ async function del(t) {
   const res = await call({ action: 'delete', id: t.id });
   if (res.ok || res.error === 'not_found') { // not_found: already gone from the sheet
     tasks = tasks.filter(x => x !== t);
+    saveCache();
     hideBanner();
     render();
   } else fail(res, 'The task was not deleted');
@@ -174,6 +190,7 @@ function askKey(msg) {
   localStorage.removeItem(KEY);
   localStorage.removeItem(CACHE);
   tasks = null;
+  loadedAt = 0;
   $('#keyMsg').textContent = msg;
   $('#app').hidden = true;
   $('#keyScreen').hidden = false;
@@ -189,15 +206,25 @@ $('#keyScreen').onsubmit = e => {
   load();
 };
 
-$('#add').onsubmit = async e => {
+// A time means nothing without a date, so the time field only opens once a date is set.
+const addForm = $('#add'), f = addForm.elements;
+function syncTime() {
+  f.time.disabled = !f.date.value;
+  if (!f.date.value) f.time.value = '';
+}
+addForm.addEventListener('input', syncTime);
+
+addForm.onsubmit = async e => {
   e.preventDefault();
-  const f = e.target.elements, btn = e.target.querySelector('button');
+  const btn = addForm.querySelector('button');
   btn.disabled = true;
-  const res = await call({ action: 'add', title: f.title.value.trim(), course: f.course.value.trim(), due_date: f.date.value, due_time: f.time.value, notes: '' });
+  const res = await call({ action: 'add', title: f.title.value.trim(), course: f.course.value.trim(), due_date: f.date.value, due_time: f.date.value ? f.time.value : '', notes: '' });
   btn.disabled = false;
   if (res.ok) {
     (tasks ||= []).push(res.task);
-    e.target.reset();
+    saveCache();
+    addForm.reset();
+    syncTime();
     hideBanner();
     render();
     f.title.focus();

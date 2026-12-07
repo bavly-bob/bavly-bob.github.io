@@ -4,7 +4,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-ap
 [hidden]{display:none!important}
 button,input{font:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px}
-button:disabled{opacity:.5}
+button:disabled,input:disabled{opacity:.5}
 input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);color:var(--ink);min-width:0}
 h1{margin:0;font-size:22px;letter-spacing:-.01em}
 
