@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks API probe</title>
+</head>
+<body style="font:15px system-ui,sans-serif;padding:12px">
+<p>Throwaway probe: checks the Apps Script API works from a static page. Delete after use.<br>
+The set_done step flips the first task and flips it back.</p>
+<p><input id="url" placeholder="/exec URL" style="width:100%"></p>
+<p><input id="key" type="password" placeholder="WRITE_KEY" style="width:100%"></p>
+<button id="go">Run</button>
+<pre id="out" style="white-space:pre-wrap;word-break:break-all"></pre>
+<script>
+const out = document.getElementById('out');
+const log = (label, text) => { out.textContent += `\n== ${label}\n${text}\n`; };
+
+async function step(label, request) {
+  try {
+    const r = await request;
+    const text = await r.text();
+    log(`${label}  (HTTP ${r.status}, ${r.url})`, text);
+    return JSON.parse(text);
+  } catch (e) {
+    log(`${label}  FAILED`, String(e));
+  }
+}
+
+document.getElementById('go').onclick = async () => {
+  out.textContent = '';
+  const url = document.getElementById('url').value.trim(), key = document.getElementById('key').value.trim();
+  const get = action => fetch(`${url}?action=${action}&key=${encodeURIComponent(key)}`);
+  const post = body => fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key, ...body }) });
+
+  await step('GET ping', get('ping'));
+  const list = await step('GET list', get('list'));
+  const t = list && list.tasks && list.tasks[0];
+  if (!t) return log('POST set_done', 'skipped: the sheet needs at least one task row');
+  await step(`POST set_done ${!t.done} (${t.id})`, post({ action: 'set_done', id: t.id, done: !t.done }));
+  await step(`POST set_done ${t.done} (restore)`, post({ action: 'set_done', id: t.id, done: t.done }));
+};
+</script>
+</body>
+</html>

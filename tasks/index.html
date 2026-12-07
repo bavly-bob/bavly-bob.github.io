@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body data-api="PASTE_EXEC_URL_HERE">
+
+<form id="keyScreen" class="keyscreen" hidden>
+  <h1>Tasks</h1>
+  <p id="keyMsg" class="error" role="alert"></p>
+  <label for="keyInput">Key</label>
+  <input id="keyInput" type="password" required autocomplete="off">
+  <button>Open list</button>
+  <p class="hint">The key is <code>WRITE_KEY</code> in the Apps Script project's Script Properties.</p>
+</form>
+
+<div id="app" hidden>
+  <header class="bar">
+    <h1>Tasks</h1>
+    <span id="updated" class="updated"></span>
+    <button id="refresh" type="button" aria-label="Refresh">↻</button>
+  </header>
+
+  <div id="banner" class="banner" role="status" hidden>
+    <span id="bannerText"></span>
+    <button id="retry" type="button" hidden>Retry</button>
+  </div>
+
+  <form id="add" class="add">
+    <input name="title" placeholder="New task" aria-label="Title" required maxlength="200">
+    <input name="course" placeholder="Course" aria-label="Course">
+    <input name="date" type="date" aria-label="Due date">
+    <input name="time" type="time" aria-label="Due time">
+    <button>Add</button>
+  </form>
+
+  <p id="empty" class="empty" hidden>Nothing open.</p>
+  <div id="lists"></div>
+</div>
+
+<template id="rowTpl">
+  <li class="task">
+    <label class="check"><input type="checkbox"> <span class="title"></span></label>
+    <span class="meta"><span class="chip"></span><span class="due"></span><span class="bell"></span></span>
+    <button class="del" type="button" aria-label="Delete task">×</button>
+  </li>
+</template>
+
+</body>
+</html>
