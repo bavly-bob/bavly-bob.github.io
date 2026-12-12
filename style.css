@@ -42,6 +42,9 @@ h3{margin:0;font-size:19px;letter-spacing:-.01em}
 .timeline .tag{margin:2px 0 4px}
 .contact{padding-bottom:64px}
 .contact p{max-width:60ch}
+.contact p.cta{max-width:none}
+@media(max-width:760px){.contact .cta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.contact .cta .btn{text-align:center}}
+@media(max-width:480px){.contact .cta{grid-template-columns:1fr}}
 .tagprev{margin-top:40px;padding:20px;border:2px dashed #f59e0b;border-radius:12px;background:#fffbeb}
 .tagprev h2{color:#b45309}.tagprev ol{margin:0;padding-left:20px}
 footer{background:#0c1020;padding:22px 20px;text-align:center;color:#8a93b0;font-size:14px}
